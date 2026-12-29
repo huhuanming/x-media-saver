@@ -133,10 +133,10 @@ def publish(tag, commit, apk):
         if not existing:
             notes = (
                 f"{marker}\n\n"
-                "Android APK for XMediaSaver (Twitter/X video, original photo, and GIF downloader with system Share Sheet integration)."
+                "Android APK for Plume — X/Twitter video, original photo, and GIF saver with native Android Share Sheet integration."
             )
             gh("release", "create", tag, "--verify-tag", "--draft",
-               "--title", f"XMediaSaver {tag}", "--generate-notes", "--notes", notes)
+               "--title", f"Plume {tag}", "--generate-notes", "--notes", notes)
 
         staged = release_for_tag(tag)
         if not staged or not staged["isDraft"] or marker not in staged["body"]:

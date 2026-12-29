@@ -130,7 +130,7 @@ class TweetMediaResolver(
     }
 
     companion object {
-        private const val USER_AGENT = "XMediaSaver/1.0 (+https://github.com/huhuanming/x-media-saver)"
+        private const val USER_AGENT = "Plume/1.0 (+https://github.com/huhuanming/x-media-saver)"
         private val DIMENSIONS_REGEX = Regex("""/(\d{2,4})x(\d{2,4})/""")
 
         fun defaultClient(): OkHttpClient = OkHttpClient.Builder()

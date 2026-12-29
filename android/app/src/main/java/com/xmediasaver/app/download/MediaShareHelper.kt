@@ -39,7 +39,7 @@ object MediaShareHelper {
             putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             val first = uris.first()
-            val clip = ClipData.newRawUri("XMediaSaver", first)
+            val clip = ClipData.newRawUri("Plume", first)
             for (i in 1 until uris.size) {
                 clip.addItem(ClipData.Item(uris[i]))
             }

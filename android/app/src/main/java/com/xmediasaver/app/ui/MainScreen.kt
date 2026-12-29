@@ -3,6 +3,7 @@ package com.xmediasaver.app.ui
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -74,12 +75,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.xmediasaver.app.R
 import com.xmediasaver.app.download.MediaShareHelper
 import com.xmediasaver.app.model.DownloadedRecord
 import com.xmediasaver.app.model.MediaItem
@@ -119,7 +122,7 @@ fun MainScreen(
                 isDarkTheme = isDarkTheme,
                 onToggleTheme = { viewModel.toggleDarkTheme(isDarkTheme) },
                 onShareTipClick = {
-                    viewModel.showMessage("在 X / Twitter App 中点「分享 → XMediaSaver」即可直接解析")
+                    viewModel.showMessage("在 X / Twitter App 中点「分享 → Plume」即可直接解析")
                 }
             )
         },
@@ -213,23 +216,17 @@ private fun TopHeaderBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Box(
+                Image(
+                    painter = painterResource(id = R.drawable.plume_logo),
+                    contentDescription = "Plume",
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(36.dp)
+                        .size(38.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(XBlue),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "X",
-                        color = Color.White,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 18.sp
-                    )
-                }
+                )
                 Column {
                     Text(
-                        text = "XMediaSaver",
+                        text = "Plume",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -552,7 +549,7 @@ private fun EmptyGuideCards() {
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "在 X / Twitter 客户端内点击推文右下角「分享」→ 选择 XMediaSaver，无需手动复制粘贴，自动解析出所有高清媒体。",
+                    text = "在 X / Twitter 客户端内点击推文右下角「分享」→ 选择 Plume，无需手动复制粘贴，自动解析出所有高清媒体。",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

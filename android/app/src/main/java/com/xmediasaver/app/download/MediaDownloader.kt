@@ -46,8 +46,8 @@ class MediaDownloader(
         } else {
             ""
         }
-        val fileName = "X_${safeHandle}_${tweet.id}_${System.currentTimeMillis() % 100000}${qualitySuffix}.$extension"
-        val relativeFolder = if (isPhoto) "Pictures/XMediaSaver" else "Movies/XMediaSaver"
+        val fileName = "Plume_${safeHandle}_${tweet.id}_${System.currentTimeMillis() % 100000}${qualitySuffix}.$extension"
+        val relativeFolder = if (isPhoto) "Pictures/Plume" else "Movies/Plume"
 
         val request = Request.Builder()
             .url(targetUrl)
@@ -150,7 +150,7 @@ class MediaDownloader(
                 context.getExternalFilesDir(Environment.DIRECTORY_MOVIES)
             } ?: context.cacheDir
 
-            val targetDir = File(baseDir, "XMediaSaver").apply { mkdirs() }
+            val targetDir = File(baseDir, "Plume").apply { mkdirs() }
             val outFile = File(targetDir, fileName)
             val written = FileOutputStream(outFile).use { out ->
                 copyWithProgress(inputStream, out, totalBytes, onProgress)
