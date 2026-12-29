@@ -1,0 +1,21 @@
+# Gradle & Android
+.gradle/
+**/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Keystores & secrets
+*.jks
+*.keystore
+*.p12
+*.pass
+
+# IDE & OS
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+*.pyc
