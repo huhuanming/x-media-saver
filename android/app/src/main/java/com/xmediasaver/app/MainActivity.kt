@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handleIntent(intent)
+        val apkUpdater = (application as PlumeApplication).apkUpdater
 
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -27,10 +28,16 @@ class MainActivity : ComponentActivity() {
             XMediaSaverTheme(darkTheme = darkTheme) {
                 MainScreen(
                     viewModel = viewModel,
+                    apkUpdater = apkUpdater,
                     isDarkTheme = darkTheme
                 )
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        (application as PlumeApplication).apkUpdater.check(automatic = true)
     }
 
     override fun onNewIntent(intent: Intent) {

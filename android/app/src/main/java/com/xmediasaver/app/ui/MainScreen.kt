@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Button
@@ -93,6 +94,7 @@ import com.xmediasaver.app.ui.theme.XAmberLight
 import com.xmediasaver.app.ui.theme.XBlue
 import com.xmediasaver.app.ui.theme.XGreen
 import com.xmediasaver.app.ui.theme.XGreenLight
+import com.xmediasaver.app.update.ApkUpdater
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -100,11 +102,15 @@ import java.util.Locale
 @Composable
 fun MainScreen(
     viewModel: MainViewModel,
+    apkUpdater: ApkUpdater,
     isDarkTheme: Boolean
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val updateState by apkUpdater.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+
+    ApkUpdateDialog(updater = apkUpdater)
 
     LaunchedEffect(state.snackbarMessage) {
         val msg = state.snackbarMessage
@@ -120,6 +126,11 @@ fun MainScreen(
         topBar = {
             TopHeaderBar(
                 isDarkTheme = isDarkTheme,
+                hasUpdate = updateState.hasUpdate,
+                onCheckUpdate = {
+                    apkUpdater.openPrompt()
+                    if (!updateState.hasUpdate) apkUpdater.check(automatic = false)
+                },
                 onToggleTheme = { viewModel.toggleDarkTheme(isDarkTheme) },
                 onShareTipClick = {
                     viewModel.showMessage("在 X / Twitter App 中点「分享 → Plume」即可直接解析")
@@ -198,6 +209,8 @@ fun MainScreen(
 @Composable
 private fun TopHeaderBar(
     isDarkTheme: Boolean,
+    hasUpdate: Boolean,
+    onCheckUpdate: () -> Unit,
     onToggleTheme: () -> Unit,
     onShareTipClick: () -> Unit
 ) {
@@ -254,6 +267,24 @@ private fun TopHeaderBar(
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                     )
+                }
+                IconButton(onClick = onCheckUpdate) {
+                    Box {
+                        Icon(
+                            imageVector = Icons.Outlined.SystemUpdate,
+                            contentDescription = "检查更新",
+                            tint = if (hasUpdate) XBlue else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        if (hasUpdate) {
+                            Box(
+                                modifier = Modifier
+                                    .size(8.dp)
+                                    .align(Alignment.TopEnd)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.error)
+                            )
+                        }
+                    }
                 }
                 IconButton(onClick = onToggleTheme) {
                     Icon(

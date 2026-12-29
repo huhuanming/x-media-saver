@@ -30,6 +30,7 @@
   - Saves directly to `Movies/Plume` and `Pictures/Plume` via Android `MediaStore` with zero storage permission prompts on Android 10+.
   - Built-in Share buttons everywhere: share direct media links, download & share immediately, batch share multiple files (`ACTION_SEND_MULTIPLE`), or browse and share from your download history.
 - **Material 3 Light & AMOLED Dark Themes**: Follows system theme automatically with a quick toggle in the top bar.
+- **Verified In-App Updates**: Automatically checks GitHub Releases for newer versions, verifies the APK's SHA-256 digest and pinned release signing certificate, and hands off seamlessly to Android's package installer.
 
 ## How It Works
 
