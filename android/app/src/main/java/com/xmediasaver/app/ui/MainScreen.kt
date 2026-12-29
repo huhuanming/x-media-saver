@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -221,11 +222,13 @@ private fun TopHeaderBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .statusBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -237,23 +240,27 @@ private fun TopHeaderBar(
                         .size(38.dp)
                         .clip(RoundedCornerShape(10.dp))
                 )
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Plume",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "视频 · 高清原图 · 动图 GIF",
+                        text = "视频 · 原图 · GIF",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Surface(
                     shape = RoundedCornerShape(999.dp),
@@ -261,14 +268,18 @@ private fun TopHeaderBar(
                     modifier = Modifier.clickable(onClick = onShareTipClick)
                 ) {
                     Text(
-                        text = "支持系统分享",
+                        text = "支持分享",
                         color = XBlue,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
                     )
                 }
-                IconButton(onClick = onCheckUpdate) {
+                IconButton(
+                    onClick = onCheckUpdate,
+                    modifier = Modifier.size(40.dp)
+                ) {
                     Box {
                         Icon(
                             imageVector = Icons.Outlined.SystemUpdate,
@@ -286,7 +297,10 @@ private fun TopHeaderBar(
                         }
                     }
                 }
-                IconButton(onClick = onToggleTheme) {
+                IconButton(
+                    onClick = onToggleTheme,
+                    modifier = Modifier.size(40.dp)
+                ) {
                     Icon(
                         imageVector = if (isDarkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
                         contentDescription = "切换主题",
