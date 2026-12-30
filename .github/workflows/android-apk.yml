@@ -1,4 +1,4 @@
-name: XMediaSaver releases
+name: Plume releases
 
 on:
   push:
@@ -6,11 +6,13 @@ on:
     tags: ['v[0-9]*']
     paths:
       - 'android/**'
+      - 'macos/**'
       - '.github/workflows/android-apk.yml'
   pull_request:
     branches: [main]
     paths:
       - 'android/**'
+      - 'macos/**'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
     inputs:
@@ -75,6 +77,21 @@ jobs:
           compression-level: 0
           overwrite: true
           retention-days: 7
+
+  mac-check:
+    name: Test macOS menu bar app
+    if: github.ref_type != 'tag' && inputs.release_tag == '' && (github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || github.repository != 'huhuanming/x-media-saver')
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Swift unit tests
+        working-directory: macos
+        run: swift test
 
   release:
     name: Test and build signed release APK
@@ -162,10 +179,37 @@ jobs:
           overwrite: true
           retention-days: 7
 
-  publish:
-    name: Publish latest XMediaSaver release
+  mac-release:
+    name: Build macOS Menu Bar DMG
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
     needs: [release]
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - name: Check out the release source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release.outputs.source_commit }}
+          persist-credentials: false
+
+      - name: Build and verify universal macOS DMG
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: bash macos/package-mac-release.sh "$RELEASE_TAG" "$RUNNER_TEMP/x-media-saver-mac-release.dmg"
+
+      - name: Upload the macOS DMG
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: x-media-saver-mac-release
+          path: ${{ runner.temp }}/x-media-saver-mac-release.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    name: Publish latest Plume release
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release_tag != ''
+    needs: [release, mac-release]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -194,6 +238,12 @@ jobs:
           name: x-media-saver-android-release
           path: ${{ runner.temp }}/signed-artifact
 
+      - name: Download the macOS DMG from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: x-media-saver-mac-release
+          path: ${{ runner.temp }}/mac-artifact
+
       - name: Publish and verify Latest
         env:
           GH_TOKEN: ${{ github.token }}
@@ -201,4 +251,5 @@ jobs:
           SOURCE_COMMIT: ${{ needs.release.outputs.source_commit }}
         run: |
           python3 android/publish-release.py "$RELEASE_TAG" "$SOURCE_COMMIT" \
-            "$RUNNER_TEMP/signed-artifact/x-media-saver-android-release.apk"
+            "$RUNNER_TEMP/signed-artifact/x-media-saver-android-release.apk" \
+            "$RUNNER_TEMP/mac-artifact/x-media-saver-mac-release.dmg"
